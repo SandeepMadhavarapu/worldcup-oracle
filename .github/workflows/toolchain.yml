@@ -25,6 +25,9 @@ jobs:
           npm run coverage
           npm run build
           npm run typecheck
+          npx playwright install --with-deps chromium
+          NEXT_PUBLIC_ENABLE_INTRO=false npm run build
+          npm run e2e
       - uses: actions/upload-artifact@v4
         with:
           name: manifests
