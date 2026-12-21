@@ -11,6 +11,8 @@ flowchart LR
  A["Team ratings"] --> B["Score model"] --> C["Bracket simulation"]
 ```
 
+WorldCup Oracle uses Elo-style ratings and a Poisson-style score matrix to simulate scores. Monte Carlo simulations carry results through the bracket. Simplifications include a penalty shootout coin flip.
+
 ## Evidence and scope
 
 The baseline combines Elo-style updates with score simulations. Penalty shootouts and knockout pairing use approximations. This is a project snapshot. Use the repository’s Actions history for recent automated checks.
