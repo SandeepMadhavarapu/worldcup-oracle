@@ -12,7 +12,15 @@
 
 ## Screenshots
 
-Screenshots are captured after deployment; see `public/screenshots/README.md` for the shot list and captions.
+![Tournament dashboard](public/screenshots/overview.png)
+
+![Calibration report](public/screenshots/calibration.png)
+
+Captured in Chrome from a local production build. The deployed data mode may differ.
+
+[Watch the tournament illustration](https://sandeepmadhavarapu.github.io/SandeepMadhavarapu/atlas/#0/6) · [Inspect model assumptions](docs/model-notes.md)
+
+**Try it.** Open the calibration view, check the data mode, then compare predictions with resolved fixtures. Treat incomplete or sample-mode data as illustrative.
 
 ## Design Notes
 
