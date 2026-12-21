@@ -1,0 +1,50 @@
+name: Refresh production packages
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/refresh-production.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm pkg set dependencies.next='^16.4.5' devDependencies.eslint-config-next='^16.4.5' devDependencies.sharp='^0.35.6' dependencies.zod='^4.6.7' overrides.postcss='^8.5.35'
+          npm install --package-lock-only --ignore-scripts
+          npm update baseline-browser-mapping nanoid postcss semver source-map-js sharp --package-lock-only --ignore-scripts
+          npm audit --omit=dev --audit-level=moderate
+          npm ci
+          npm run lint
+          npm run coverage
+          npm run build
+          npm run typecheck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifests
+          path: |
+            package.json
+            package-lock.json
+  apply:
+    needs: verify
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: manifests
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- package.json package-lock.json
+          git diff --cached --quiet || (git commit -m 'Update audited dependencies and lockfile' && git push)
