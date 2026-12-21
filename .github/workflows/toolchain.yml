@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          npm pkg set 'devDependencies.vitest=^5.1.2' 'devDependencies.@vitest/coverage-v8=^5.1.2'
+          npm pkg set 'devDependencies.@types/node=^22' 'devDependencies.vitest=^5.1.2' 'devDependencies.@vitest/coverage-v8=^5.1.2'
           npm update --package-lock-only --ignore-scripts
           npm audit --audit-level=low
           npm ci
@@ -46,4 +46,4 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- package.json package-lock.json
-          git diff --cached --quiet || (git commit -m 'Update audited dependencies and lockfile' && git push)
+          git diff --cached --quiet || (git commit -m 'Update audited dependencies and lockfile' && git pull --rebase && git push)
