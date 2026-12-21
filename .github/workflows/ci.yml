@@ -69,3 +69,49 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+
+      - name: Capture local production views
+        if: github.event_name == 'push'
+        run: |
+          npm run start > /tmp/oracle.log 2>&1 &
+          for i in $(seq 1 45); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 1; done
+          node <<'JS'
+          const {chromium}=require('@playwright/test');
+          (async()=>{
+            const b=await chromium.launch()
+            try {
+              const p=await b.newPage({viewport:{width:1440,height:940},reducedMotion:'reduce'})
+              for(const [name,path] of [['overview','/'],['calibration','/calibration']]){
+                let r=await p.goto('http://localhost:3000'+path)
+                if(!r.ok())throw Error('Capture '+r.status())
+                await p.evaluate(()=>document.fonts.ready)
+                await p.waitForTimeout(1800)
+                if((await p.locator('body').innerText()).length<100)throw Error('Empty preview')
+                await p.screenshot({path:'/tmp/shots/'+name+'.png',animations:'disabled'})
+              }
+            }finally{await b.close()}
+          })()
+          JS
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: product-views
+          path: /tmp/shots/
+  previews:
+    needs: [quality,e2e]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: product-views
+          path: public/screenshots
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/screenshots/*.png
+          git diff --cached --quiet || (git commit -m 'Capture reviewed production views' && git push)
