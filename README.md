@@ -1,3 +1,7 @@
+![WorldCup Oracle project overview](docs/project-banner.svg)
+
+[Model notes](docs/model-notes.md) · [Engineering guide](ENGINEERING.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 # WorldCup Oracle
 
 [![CI](https://github.com/SandeepMadhavarapu/worldcup-oracle/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepMadhavarapu/worldcup-oracle/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
