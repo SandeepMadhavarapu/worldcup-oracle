@@ -1,8 +1,5 @@
 name: Verify complete toolchain
 on:
-  push:
-    branches: [master]
-    paths: ['.github/workflows/toolchain.yml']
   workflow_dispatch:
 permissions:
   contents: read

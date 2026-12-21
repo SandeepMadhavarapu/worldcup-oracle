@@ -35,8 +35,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+      - name: Audit application and development dependencies
+        run: npm audit --audit-level=high
 
   e2e:
     runs-on: ubuntu-latest
